@@ -1,0 +1,4 @@
+node_modules/
+.workdir/
+.cognix-root/
+.cache/

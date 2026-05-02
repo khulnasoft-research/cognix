@@ -1,0 +1,222 @@
+# This is a **reuseable** workflow that builds the CLI for multiple platforms.
+# It doesn't get triggered on its own. It gets used in multiple workflows:
+#  - release.yml
+#  - canary.yml
+#
+# Platform Build Strategy:
+#  - Linux: Uses Ubuntu runner with cross-compilation
+#  - macOS: Uses macOS runner with cross-compilation
+#  - Windows: Uses Windows runner with native MSVC build
+on:
+  workflow_call:
+    inputs:
+      version:
+        required: false
+        default: ""
+        type: string
+      ref:
+        type: string
+        required: false
+        default: ""
+
+name: "Reusable workflow to build CLI"
+
+jobs:
+  build-cli:
+    name: Build CLI
+    runs-on: ${{ matrix.build-on }}
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "12.0"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            architecture: x86_64
+            target-suffix: unknown-linux-gnu
+            build-on: ubuntu-latest
+            use-cross: true
+            cc: gcc-10
+            variant: standard
+          - os: ubuntu-latest
+            architecture: aarch64
+            target-suffix: unknown-linux-gnu
+            build-on: ubuntu-latest
+            use-cross: true
+            cc: gcc-10
+            variant: standard
+          - os: macos-latest
+            architecture: x86_64
+            target-suffix: apple-darwin
+            build-on: macos-latest
+            use-cross: true
+            variant: standard
+          - os: macos-latest
+            architecture: aarch64
+            target-suffix: apple-darwin
+            build-on: macos-latest
+            use-cross: true
+            variant: standard
+          - os: windows
+            architecture: x86_64
+            target-suffix: pc-windows-msvc
+            build-on: windows-latest
+            use-cross: false
+            variant: standard
+          - os: windows
+            architecture: x86_64
+            target-suffix: pc-windows-msvc
+            build-on: windows-latest
+            use-cross: false
+            variant: cuda
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8  # v6.0.1
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Update version in Cargo.toml
+        if: ${{ inputs.version != '' }}
+        shell: bash
+        run: |
+          sed -i.bak 's/^version = ".*"/version = "'${{ inputs.version }}'"/' Cargo.toml
+          rm -f Cargo.toml.bak
+
+      - name: Install cross
+        if: matrix.use-cross
+        run: source ./bin/activate-hermit && cargo install cross --git https://github.com/cross-rs/cross
+
+      - name: Cache Cargo artifacts (Linux/macOS)
+        if: matrix.use-cross
+        uses: Swatinem/rust-cache@779680da715d629ac1d338a641029a2f4372abb5  # v2.8.2
+        with:
+          key: ${{ matrix.architecture }}-${{ matrix.target-suffix }}-macos-deployment-target-12
+
+      - name: Cache Cargo artifacts (Windows)
+        if: matrix.os == 'windows'
+        uses: Swatinem/rust-cache@779680da715d629ac1d338a641029a2f4372abb5  # v2.8.2
+        with:
+          key: windows-msvc-cli-${{ matrix.variant }}
+
+      - name: Build CLI (Linux/macOS)
+        if: matrix.use-cross
+        env:
+          CROSS_NO_WARNINGS: 0
+          RUST_LOG: debug
+          RUST_BACKTRACE: 1
+          CROSS_VERBOSE: 1
+        run: |
+          source ./bin/activate-hermit
+          export TARGET="${{ matrix.architecture }}-${{ matrix.target-suffix }}"
+          rustup target add "${TARGET}"
+          echo "Building for target: ${TARGET}"
+          echo "Rust toolchain info:"
+          rustup show
+          echo "Cross version:"
+          cross --version
+
+          export CC="${{ matrix.cc || ''}}"
+          cross build --release --target ${TARGET} -p cognix-cli
+
+      - name: Setup Rust (Windows)
+        if: matrix.os == 'windows'
+        shell: bash
+        run: |
+          rustup show
+          rustup target add x86_64-pc-windows-msvc
+
+      - name: Install CUDA toolkit (Windows CUDA)
+        if: ${{ matrix.os == 'windows' && matrix.variant == 'cuda' }}
+        uses: Jimver/cuda-toolkit@v0.2.35
+        with:
+          cuda: '12.9.1'
+          method: 'local'
+          log-file-suffix: 'build-cli-windows-cuda.txt'
+
+      - name: Set up MSVC developer environment (Windows CUDA)
+        if: ${{ matrix.os == 'windows' && matrix.variant == 'cuda' }}
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
+        with:
+          arch: amd64
+
+      - name: Verify CUDA toolchain (Windows CUDA)
+        if: ${{ matrix.os == 'windows' && matrix.variant == 'cuda' }}
+        shell: pwsh
+        env:
+          CUDA_COMPUTE_CAP: "80"
+        run: |
+          Write-Output "CUDA_PATH=$env:CUDA_PATH"
+          Write-Output "CUDA_COMPUTE_CAP=$env:CUDA_COMPUTE_CAP"
+          where.exe cl
+          where.exe nvcc
+          nvcc -V
+
+      - name: Build CLI (Windows)
+        if: matrix.os == 'windows'
+        shell: pwsh
+        env:
+          CUDA_COMPUTE_CAP: ${{ matrix.variant == 'cuda' && '80' || '' }}
+          LLAMA_STATIC_CRT: ${{ matrix.variant == 'cuda' && '1' || '' }}
+        run: |
+          Write-Output "Building Windows CLI executable..."
+          if ("${{ matrix.variant }}" -eq "cuda") {
+            $cudaRustflagsConfig = 'target.x86_64-pc-windows-msvc.rustflags=["-C","target-feature=+crt-static"]'
+            cargo build --config $cudaRustflagsConfig --release --target x86_64-pc-windows-msvc -p cognix-cli --features cuda
+          } else {
+            cargo build --release --target x86_64-pc-windows-msvc -p cognix-cli
+          }
+
+          if (-not (Test-Path "./target/x86_64-pc-windows-msvc/release/cognix.exe")) {
+            Write-Error "Windows CLI binary not found."
+            Get-ChildItem ./target/x86_64-pc-windows-msvc/release/ -ErrorAction SilentlyContinue
+            exit 1
+          }
+
+          Write-Output "Windows CLI binary found."
+          Get-Item ./target/x86_64-pc-windows-msvc/release/cognix.exe
+
+      - name: Package CLI (Linux/macOS)
+        if: matrix.use-cross
+        run: |
+          source ./bin/activate-hermit
+          export TARGET="${{ matrix.architecture }}-${{ matrix.target-suffix }}"
+
+          # Create a directory for the package contents
+          mkdir -p "target/${TARGET}/release/cognix-package"
+
+          # Copy the cognix binary
+          cp "target/${TARGET}/release/cognix" "target/${TARGET}/release/cognix-package/"
+
+          cd "target/${TARGET}/release"
+          tar -cjf "cognix-${TARGET}.tar.bz2" -C cognix-package .
+          tar -czf "cognix-${TARGET}.tar.gz" -C cognix-package .
+          echo "ARTIFACT_BZ2=target/${TARGET}/release/cognix-${TARGET}.tar.bz2" >> $GITHUB_ENV
+          echo "ARTIFACT_GZ=target/${TARGET}/release/cognix-${TARGET}.tar.gz" >> $GITHUB_ENV
+
+      - name: Package CLI (Windows)
+        if: matrix.os == 'windows'
+        shell: bash
+        run: |
+          export TARGET="${{ matrix.architecture }}-${{ matrix.target-suffix }}"
+          export VARIANT_SUFFIX=""
+          if [ "${{ matrix.variant }}" = "cuda" ]; then
+            VARIANT_SUFFIX="-cuda"
+          fi
+
+          mkdir -p "target/${TARGET}/release/cognix-package"
+
+          cp "target/${TARGET}/release/cognix.exe" "target/${TARGET}/release/cognix-package/"
+
+          cd "target/${TARGET}/release"
+          7z a -tzip "cognix-${TARGET}${VARIANT_SUFFIX}.zip" cognix-package/
+          echo "ARTIFACT_ZIP=target/${TARGET}/release/cognix-${TARGET}${VARIANT_SUFFIX}.zip" >> $GITHUB_ENV
+
+      - name: Upload CLI artifact
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f  # v6.0.0
+        with:
+          name: cognix-${{ matrix.architecture }}-${{ matrix.target-suffix }}${{ matrix.variant == 'cuda' && '-cuda' || '' }}
+          path: |
+            ${{ env.ARTIFACT_BZ2 }}
+            ${{ env.ARTIFACT_GZ }}
+            ${{ env.ARTIFACT_ZIP }}

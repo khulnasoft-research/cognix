@@ -1,0 +1,6 @@
+packages:
+  - 'sdk'
+  - 'text'
+  - 'desktop'
+  - 'cognix-binary/*'
+  - 'cognix2'

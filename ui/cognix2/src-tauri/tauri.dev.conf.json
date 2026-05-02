@@ -1,0 +1,7 @@
+{
+  "identifier": "com.cognix.app.dev",
+  "productName": "Cognix Dev",
+  "bundle": {
+    "externalBin": []
+  }
+}

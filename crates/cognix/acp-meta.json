@@ -1,0 +1,249 @@
+{
+  "methods": [
+    {
+      "method": "_cognix/extensions/add",
+      "requestType": "AddExtensionRequest",
+      "responseType": "EmptyResponse"
+    },
+    {
+      "method": "_cognix/extensions/remove",
+      "requestType": "RemoveExtensionRequest",
+      "responseType": "EmptyResponse"
+    },
+    {
+      "method": "_cognix/tools",
+      "requestType": "GetToolsRequest",
+      "responseType": "GetToolsResponse"
+    },
+    {
+      "method": "_cognix/resource/read",
+      "requestType": "ReadResourceRequest",
+      "responseType": "ReadResourceResponse"
+    },
+    {
+      "method": "_cognix/working_dir/update",
+      "requestType": "UpdateWorkingDirRequest",
+      "responseType": "EmptyResponse"
+    },
+    {
+      "method": "session/delete",
+      "requestType": "DeleteSessionRequest",
+      "responseType": "EmptyResponse"
+    },
+    {
+      "method": "_cognix/config/extensions",
+      "requestType": "GetExtensionsRequest",
+      "responseType": "GetExtensionsResponse"
+    },
+    {
+      "method": "_cognix/config/extensions/add",
+      "requestType": "AddConfigExtensionRequest",
+      "responseType": "EmptyResponse"
+    },
+    {
+      "method": "_cognix/config/extensions/remove",
+      "requestType": "RemoveConfigExtensionRequest",
+      "responseType": "EmptyResponse"
+    },
+    {
+      "method": "_cognix/config/extensions/toggle",
+      "requestType": "ToggleConfigExtensionRequest",
+      "responseType": "EmptyResponse"
+    },
+    {
+      "method": "_cognix/session/extensions",
+      "requestType": "GetSessionExtensionsRequest",
+      "responseType": "GetSessionExtensionsResponse"
+    },
+    {
+      "method": "_cognix/providers/list",
+      "requestType": "ListProvidersRequest",
+      "responseType": "ListProvidersResponse"
+    },
+    {
+      "method": "_cognix/providers/catalog/list",
+      "requestType": "ProviderCatalogListRequest",
+      "responseType": "ProviderCatalogListResponse"
+    },
+    {
+      "method": "_cognix/providers/catalog/template",
+      "requestType": "ProviderCatalogTemplateRequest",
+      "responseType": "ProviderCatalogTemplateResponse"
+    },
+    {
+      "method": "_cognix/providers/custom/create",
+      "requestType": "CustomProviderCreateRequest",
+      "responseType": "CustomProviderCreateResponse"
+    },
+    {
+      "method": "_cognix/providers/custom/read",
+      "requestType": "CustomProviderReadRequest",
+      "responseType": "CustomProviderReadResponse"
+    },
+    {
+      "method": "_cognix/providers/custom/update",
+      "requestType": "CustomProviderUpdateRequest",
+      "responseType": "CustomProviderUpdateResponse"
+    },
+    {
+      "method": "_cognix/providers/custom/delete",
+      "requestType": "CustomProviderDeleteRequest",
+      "responseType": "CustomProviderDeleteResponse"
+    },
+    {
+      "method": "_cognix/providers/inventory/refresh",
+      "requestType": "RefreshProviderInventoryRequest",
+      "responseType": "RefreshProviderInventoryResponse"
+    },
+    {
+      "method": "_cognix/providers/config/read",
+      "requestType": "ProviderConfigReadRequest",
+      "responseType": "ProviderConfigReadResponse"
+    },
+    {
+      "method": "_cognix/providers/config/status",
+      "requestType": "ProviderConfigStatusRequest",
+      "responseType": "ProviderConfigStatusResponse"
+    },
+    {
+      "method": "_cognix/providers/config/save",
+      "requestType": "ProviderConfigSaveRequest",
+      "responseType": "ProviderConfigChangeResponse"
+    },
+    {
+      "method": "_cognix/providers/config/delete",
+      "requestType": "ProviderConfigDeleteRequest",
+      "responseType": "ProviderConfigChangeResponse"
+    },
+    {
+      "method": "_cognix/config/read",
+      "requestType": "ReadConfigRequest",
+      "responseType": "ReadConfigResponse"
+    },
+    {
+      "method": "_cognix/config/upsert",
+      "requestType": "UpsertConfigRequest",
+      "responseType": "EmptyResponse"
+    },
+    {
+      "method": "_cognix/config/remove",
+      "requestType": "RemoveConfigRequest",
+      "responseType": "EmptyResponse"
+    },
+    {
+      "method": "_cognix/secret/check",
+      "requestType": "CheckSecretRequest",
+      "responseType": "CheckSecretResponse"
+    },
+    {
+      "method": "_cognix/secret/upsert",
+      "requestType": "UpsertSecretRequest",
+      "responseType": "EmptyResponse"
+    },
+    {
+      "method": "_cognix/secret/remove",
+      "requestType": "RemoveSecretRequest",
+      "responseType": "EmptyResponse"
+    },
+    {
+      "method": "_cognix/session/export",
+      "requestType": "ExportSessionRequest",
+      "responseType": "ExportSessionResponse"
+    },
+    {
+      "method": "_cognix/session/import",
+      "requestType": "ImportSessionRequest",
+      "responseType": "ImportSessionResponse"
+    },
+    {
+      "method": "_cognix/session/update_project",
+      "requestType": "UpdateSessionProjectRequest",
+      "responseType": "EmptyResponse"
+    },
+    {
+      "method": "_cognix/session/rename",
+      "requestType": "RenameSessionRequest",
+      "responseType": "EmptyResponse"
+    },
+    {
+      "method": "_cognix/session/archive",
+      "requestType": "ArchiveSessionRequest",
+      "responseType": "EmptyResponse"
+    },
+    {
+      "method": "_cognix/session/unarchive",
+      "requestType": "UnarchiveSessionRequest",
+      "responseType": "EmptyResponse"
+    },
+    {
+      "method": "_cognix/sources/create",
+      "requestType": "CreateSourceRequest",
+      "responseType": "CreateSourceResponse"
+    },
+    {
+      "method": "_cognix/sources/list",
+      "requestType": "ListSourcesRequest",
+      "responseType": "ListSourcesResponse"
+    },
+    {
+      "method": "_cognix/sources/update",
+      "requestType": "UpdateSourceRequest",
+      "responseType": "UpdateSourceResponse"
+    },
+    {
+      "method": "_cognix/sources/delete",
+      "requestType": "DeleteSourceRequest",
+      "responseType": "EmptyResponse"
+    },
+    {
+      "method": "_cognix/sources/export",
+      "requestType": "ExportSourceRequest",
+      "responseType": "ExportSourceResponse"
+    },
+    {
+      "method": "_cognix/sources/import",
+      "requestType": "ImportSourcesRequest",
+      "responseType": "ImportSourcesResponse"
+    },
+    {
+      "method": "_cognix/dictation/transcribe",
+      "requestType": "DictationTranscribeRequest",
+      "responseType": "DictationTranscribeResponse"
+    },
+    {
+      "method": "_cognix/dictation/config",
+      "requestType": "DictationConfigRequest",
+      "responseType": "DictationConfigResponse"
+    },
+    {
+      "method": "_cognix/dictation/models/list",
+      "requestType": "DictationModelsListRequest",
+      "responseType": "DictationModelsListResponse"
+    },
+    {
+      "method": "_cognix/dictation/models/download",
+      "requestType": "DictationModelDownloadRequest",
+      "responseType": "EmptyResponse"
+    },
+    {
+      "method": "_cognix/dictation/models/download/progress",
+      "requestType": "DictationModelDownloadProgressRequest",
+      "responseType": "DictationModelDownloadProgressResponse"
+    },
+    {
+      "method": "_cognix/dictation/models/cancel",
+      "requestType": "DictationModelCancelRequest",
+      "responseType": "EmptyResponse"
+    },
+    {
+      "method": "_cognix/dictation/models/delete",
+      "requestType": "DictationModelDeleteRequest",
+      "responseType": "EmptyResponse"
+    },
+    {
+      "method": "_cognix/dictation/model/select",
+      "requestType": "DictationModelSelectRequest",
+      "responseType": "EmptyResponse"
+    }
+  ]
+}

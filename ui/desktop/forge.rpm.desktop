@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Cognix
+Exec=/usr/lib/Cognix/Cognix %U
+Icon=/usr/share/pixmaps/Cognix.png
+Terminal=false
+Type=Application
+Categories=Development;
+MimeType=x-scheme-handler/cognix;
